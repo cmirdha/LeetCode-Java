@@ -222,3 +222,239 @@ class Solution {
 
     }
 }
+
+/*
+Problem Name: Kth Smallest Element in a BST
+LeetCode Number: 230
+Difficulty: Medium
+
+Pattern:
+BST + Inorder Traversal + Early Stopping
+
+Approach:
+Inorder Traversal with a list and pruning.
+
+--------------------------------------------------
+PROBLEM UNDERSTANDING
+--------------------------------------------------
+
+We are given a Binary Search Tree and an integer k.
+
+We need to find the kth smallest element.
+
+Inorder traversal of a BST produces values
+in ascending order.
+
+Therefore, the kth element visited during
+inorder traversal is the kth smallest element.
+
+--------------------------------------------------
+APPROACH
+--------------------------------------------------
+
+1. Create an empty list.
+
+2. Perform inorder traversal.
+
+3. Before exploring a node, check whether
+   we have already collected k elements.
+
+4. If list.size() >= k, return immediately.
+
+5. Otherwise, visit the left subtree.
+
+6. Add the current node's value.
+
+7. Visit the right subtree.
+
+8. Return list.get(k - 1).
+
+--------------------------------------------------
+WHY EARLY STOPPING WORKS
+--------------------------------------------------
+
+Inorder traversal visits BST nodes in sorted order.
+
+We only need the first k values.
+
+For example, if k = 3:
+
+Inorder:
+
+1 → 2 → 3 → 4 → 5 → 6 → 8
+
+We only need:
+
+1 → 2 → 3
+
+After collecting these values, further traversal
+is unnecessary.
+
+--------------------------------------------------
+STEP-BY-STEP LOGIC
+--------------------------------------------------
+
+BASE CASE:
+
+if(root == null)
+
+There is no node to visit.
+
+Return.
+
+EARLY STOPPING:
+
+if(list.size() >= k)
+
+We already collected k values.
+
+Stop this recursive call.
+
+LEFT:
+
+helper(root.left, k, list);
+
+Visit smaller values first.
+
+CURRENT NODE:
+
+list.add(root.val);
+
+Add the current value after the left subtree.
+
+RIGHT:
+
+helper(root.right, k, list);
+
+Visit larger values afterward.
+
+MAIN METHOD:
+
+Create an empty ArrayList.
+
+Run helper.
+
+Return list.get(k - 1).
+
+--------------------------------------------------
+DRY RUN
+--------------------------------------------------
+
+Tree:
+
+          5
+        /   \
+       3     6
+      / \     \
+     2   4     8
+    /
+   1
+
+k = 3
+
+Inorder traversal:
+
+1 → 2 → 3 → 4 → 5 → 6 → 8
+
+After visiting 1:
+
+List = [1]
+
+After visiting 2:
+
+List = [1, 2]
+
+After visiting 3:
+
+List = [1, 2, 3]
+
+We have collected k = 3 elements.
+
+Further recursive calls stop when they reach
+the early stopping condition.
+
+Return:
+
+list.get(3 - 1)
+
+list.get(2)
+
+Answer = 3
+
+--------------------------------------------------
+IMPORTANT OBSERVATION
+--------------------------------------------------
+
+The early stopping condition is checked at
+the beginning of a recursive call.
+
+A parent may still add its own value after
+the left subtree has collected k elements.
+
+Therefore, the list may contain slightly
+more than k values.
+
+However, the first k values remain correct
+because inorder traversal is sorted.
+
+--------------------------------------------------
+KEY OBSERVATIONS
+--------------------------------------------------
+
+1. Inorder traversal of BST produces sorted values.
+
+2. We only need the first k values.
+
+3. Early stopping avoids unnecessary traversal.
+
+4. The kth smallest element is at index k - 1.
+
+5. No sorting is required.
+
+--------------------------------------------------
+COMPLEXITY ANALYSIS
+--------------------------------------------------
+
+Time Complexity: O(h + k)
+
+We visit the first k nodes in inorder order,
+plus some additional nodes during recursion
+unwinding.
+
+Worst case: O(n)
+
+Auxiliary Space: O(h + k)
+
+Recursion stack: O(h)
+
+List: O(k), with possible small overshoot
+in this implementation.
+
+Worst case: O(n)
+
+--------------------------------------------------
+ORIGINAL JAVA IMPLEMENTATION
+--------------------------------------------------
+*/
+
+class Solution {
+    public void helper(TreeNode root, int k, List<Integer>list){
+
+        if(root == null)
+            return;
+
+        if(list.size()>=k)
+            return;
+
+        helper(root.left, k, list);
+        list.add(root.val);
+        helper(root.right, k, list);
+
+    }
+    public int kthSmallest(TreeNode root, int k) {
+        List<Integer>list = new ArrayList<>();
+        helper(root, k, list);
+
+        return list.get(k-1);
+    }
+}
